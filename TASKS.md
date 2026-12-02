@@ -80,65 +80,34 @@
 - Rewrite README with findings first, first-person explanations, and figures checked against query results
 - Update GitHub profile bio, profile README, and portfolio landing page
 
+
+### Documentation Reconciliation
+- `DECISIONS.md` covers the November 10 Open-order aging findings, the median-benchmark decision, opportunity sizing and the two-vendor sensitivity, the scorecard methodology (with its unresolved validation details), and the two-origin forecast backtest
+- Reconciled the under-70%-on-time spend share: 15 vendors, $174.47M of $499.65M = **34.92%**; corrected in `04_vendor_performance.sql`, `DECISIONS.md`, and the README (see the 2026-12-01 decision entry)
+- `PROJECT_SPEC.md` and `DATA_DICTIONARY.md` already specify the median benchmark, the `Standard_Cost` cross-check, recency-based Open status, the December 31, 2025 reference date, and the April 19, 2026 delivery tail
+- Cross-document check of key figures (spend, POs, on-time %, price-gap ceiling, scenarios, forecast): consistent across README, DECISIONS, and TASKS; PROJECT_SPEC and DATA_DICTIONARY hold definitions rather than results
+
+### Excel Savings Opportunity Model
+- Built `excel/savings_opportunity_model.xlsx` from `excel/excel_model_guide.md`: Inputs (editable Low / Base / High recovery rates and scenario dropdown), Tracker (identified / approved / realized savings), Summary, and Checks
+- Checks sheet reconciles to SQL within $1: all 10 checks pass (total spend, 41 vendors, 96 pairs, $17.3M ceiling, scenarios, reliability-adjusted base, five-vendor quadrant)
+- $17.3M is labeled a theoretical price-gap ceiling, not guaranteed savings
+- Not included: Power Query loading and PivotTables. Vendors and Pairs are static copies of the exports, and the quadrant and category summaries use formulas. Do not claim Power Query or PivotTable work for this workbook unless they are added.
+
 ---
 
 ## CURRENT
 
-### 1. Documentation Reconciliation
+### 1. Power BI Semantic Model
 
-The analysis is ahead of some of the project documentation. Bring the documents into agreement before building the presentation layer.
+Decide before building:
+- [ ] **Data source:** connect to the cleaned SQL Server tables, or load approved exports (`data/cleaned/` is still skipped; `excel/data/` holds only the two opportunity exports)
+- [ ] **Date table:** extend beyond December 31, 2025 so deliveries through April 19, 2026 are not dropped; use a separate delivery-date relationship (inactive relationship with `USERELATIONSHIP`) or an equivalent explicit approach
+- [ ] **Week column:** confirm `dim_date[Week]` is not used as an ISO week
 
-- [ ] **`DECISIONS.md`**
-  - Record the November 10 Open-order aging findings and their limitations
-  - Document the product-level median benchmark decision
-  - Document opportunity sizing, recovery assumptions, and the two-vendor sensitivity
-  - Document the vendor scorecard methodology and unresolved validation details
-  - Record the two-origin forecast backtest and why MA6 was selected
-  - Reconcile the under-70%-on-time vendor spend share to the verified SQL result
-
-- [ ] **`04_vendor_performance.sql` and README**
-  - Verify the 15 vendors below 70% on-time account for 34.92% of spend
-  - Use the same verified figure in the SQL comments, README, and decision log
-
-- [ ] **`PROJECT_SPEC.md`**
-  - Specify the primary price benchmark: product-level median across both years and all vendors
-  - Explain why `Standard_Cost` is a cross-check rather than the primary benchmark
-  - Document generator limitations, including recency-based Open status and generated vendor price levels
-  - Record the December 31, 2025 reference date for Open-order status
-  - Explain the April 19, 2026 delivery-date tail
-
-- [ ] **`DATA_DICTIONARY.md`**
-  - Document the `dim_date` coverage through December 31, 2025
-  - Explain that delivery dates extend through April 19, 2026
-  - Clarify the date relationship and how delivery-date analysis avoids dropping valid records
-
-- [ ] **Cross-document consistency check**
-  - Confirm that key figures match across README, PROJECT_SPEC, DATA_DICTIONARY, DECISIONS, and SQL
-  - Clearly distinguish observed results from assumptions and generated-data limitations
-
-### 2. Excel Savings Opportunity Model
-
-- [ ] Build `excel/savings_opportunity_model.xlsx` using `excel/excel_model_guide.md`
-  - Load SQL exports using Power Query
-  - Add editable Low / Base / High recovery assumptions
-  - Build a savings opportunity analysis by vendor and product
-  - Add a savings tracker that separates identified, approved, and realized savings
-  - Create PivotTables for vendor, category, and opportunity analysis
-  - Add a Checks sheet to reconcile Excel calculations against SQL results within $1
-  - Clearly label the $17.3M figure as a theoretical price-gap ceiling, not guaranteed savings
-
-**Completion criteria:** The workbook refreshes successfully, scenario assumptions are editable, and its key calculations reconcile to SQL.
-
----
-
-## NEXT
-
-### 3. Power BI Semantic Model
-
-- [ ] Build the star schema using the cleaned SQL tables or approved analysis exports
+Build:
+- [ ] Build the star schema (`fact_purchase_orders` plus the four dimensions)
 - [ ] Create a dedicated measures table
-- [ ] Implement DAX measures for core KPIs and time intelligence
-- [ ] Configure date relationships without losing delivery records after December 31, 2025
+- [ ] Implement DAX measures for core KPIs and time intelligence (eligible-spend and delivery-eligibility rules as in `DATA_DICTIONARY.md`)
 - [ ] Validate filter behavior across dimensions and measures
 - [ ] Implement row-level security only where the data model supports a meaningful Department- or Region-level access rule
 - [ ] Test RLS with representative users or roles
@@ -146,7 +115,11 @@ The analysis is ahead of some of the project documentation. Bring the documents 
 
 **Completion criteria:** The model produces consistent results under the intended filters, preserves the relevant date coverage, and passes the planned RLS tests.
 
-### 4. Power BI Dashboard
+---
+
+## NEXT
+
+### 2. Power BI Dashboard
 
 Build three report pages.
 
@@ -171,11 +144,11 @@ Build three report pages.
 - Sensitivity analysis for products with at least three vendors
 - Clear distinction between theoretical opportunity and assumed recoverable savings
 
-### 5. UAT & Traceability
+### 3. UAT & Traceability
 
 - [ ] Create `documentation/uat_plan.md`
 - [ ] Map each stakeholder question to its KPI, report visual, and validation test
-- [ ] Reconcile Power BI and Excel against SQL:
+- [ ] Reconcile Power BI against SQL (Excel is already reconciled on its Checks sheet):
   - Completed spend: $499.65M
   - Distinct POs: 8,014
   - Active vendors: 41
@@ -189,7 +162,7 @@ Build three report pages.
 
 **Completion criteria:** Every major KPI and visual has a documented validation result, and material discrepancies are resolved or explained.
 
-### 6. Executive Brief & Portfolio Presentation
+### 4. Executive Brief & Portfolio Presentation
 
 - [ ] Create `documentation/executive_brief.md`
   - Business problem and analytical approach
@@ -200,10 +173,10 @@ Build three report pages.
   - Practical recommendations
 
 - [ ] Add a clear dashboard screenshot near the top of the README
-- [ ] Update README project status, repository tree, and next steps after Excel and Power BI are complete
+- [ ] Update README project status, repository tree, and next steps after Power BI is complete (Excel updates are done)
 - [ ] Make the project easy to understand without requiring someone to read every SQL script
 
-### 7. Final Documentation & Portfolio Audit
+### 5. Final Documentation & Portfolio Audit
 
 - [ ] Rewrite `DECISIONS.md` and `PROJECT_SPEC.md` in my own voice after I can explain the decisions and trade-offs
 - [ ] Review all documentation for consistency and unnecessary technical detail
@@ -263,7 +236,7 @@ These are constraints to preserve while building the Excel model, Power BI repor
 
 ## DECIDED / PARKED
 
-- `data/cleaned/` is not currently needed. Excel analysis exports are stored under `excel/data/`. Decide whether Power BI should connect directly to SQL Server or use approved exports during model development.
+- `data/cleaned/` is not currently needed. The Excel step uses the two exports under `excel/data/` (decided 2026-12-01). Whether Power BI connects directly to SQL Server or uses exports is still open (see CURRENT).
 - Annual spend assumption of approximately $250M accepted, supported by $499.65M in Completed spend across the two-year analysis period.
 - Primary PPV benchmark: product-level observed median across both years and all vendors. `Standard_Cost` is a cross-check.
 - Forecast method: six-month moving average (`MA6`), selected using pooled backtest error across two origins.
@@ -274,4 +247,3 @@ These are constraints to preserve while building the Excel model, Power BI repor
   - On-time-in-full (no received-quantity field)
   - Machine learning models
   - Cloud data platforms
-

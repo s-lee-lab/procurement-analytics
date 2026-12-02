@@ -30,7 +30,8 @@ The data is synthetic, so the numbers demonstrate the analytical approach, not r
 - **Judgment about data quality:** I separated obvious data errors from unusual business values. I corrected duplicates and identifier collisions, but retained questionable prices, quantities, and dates where appropriate so their impact could be handled explicitly in the analysis.
 - **Procurement analysis:** I explored spend concentration, delivery performance, purchase price variance, supplier comparisons, opportunity sizing, and forecasting.
 - **Communicating uncertainty:** I distinguish observed results from assumptions and generated-data artifacts. A price gap is not automatically a savings opportunity, and a late-delivery rate is not the whole picture of supplier performance.
-- **What I'm building next:** The Excel/Power Query savings model, Power BI dashboard, and UAT plan are not complete yet, so I'm not presenting them as finished work.
+- **Excel scenario modeling:** I built a savings opportunity workbook with editable Low / Base / High recovery assumptions, a savings tracker that separates identified, approved, and realized savings, and a Checks sheet that reconciles the workbook to the SQL results.
+- **What I'm building next:** The Power BI dashboard and UAT plan are not complete yet, so I'm not presenting them as finished work.
 
 ## How I got there
 
@@ -55,14 +56,14 @@ I documented the reasoning behind these choices, including mistakes and correcti
 - Spend, vendor performance, and pricing analysis
 - Procurement opportunity sizing and vendor comparison analysis
 - Two-origin forecast backtest
-- Initial Excel model guide and SQL analysis exports
+- Documentation reconciliation across the README, project specification, data dictionary, and decision log
+- Excel savings opportunity model (scenario inputs, savings tracker, and reconciliation checks against SQL)
 
 **Still in progress**
-1. Reconcile the remaining documentation and methodology details.
-2. Build an Excel savings model with Power Query, editable recovery assumptions, and a savings tracker.
-3. Build a Power BI semantic model and dashboard with DAX measures and tested row-level security.
-4. Create a UAT plan to reconcile the workbook and dashboard against SQL.
-5. Write a one-page executive brief and complete the final portfolio review.
+1. Build a Power BI semantic model, including a date table that covers deliveries through April 19, 2026.
+2. Build the three-page Power BI dashboard with DAX measures and tested row-level security, where the data supports it.
+3. Create a UAT plan to reconcile the workbook and dashboard against SQL.
+4. Write a one-page executive brief and complete the final portfolio review.
 
 ## Repository structure
 
@@ -87,6 +88,7 @@ procurement-analytics/
 │   └── generate_data.py
 ├── excel/
 │   ├── excel_model_guide.md
+│   ├── savings_opportunity_model.xlsx   scenario model, savings tracker, SQL reconciliation checks
 │   └── data/                CSV exports from the SQL analysis
 ├── powerbi/                 planned dashboard and semantic model
 └── documentation/
@@ -99,7 +101,8 @@ procurement-analytics/
 2. Run `sql/01_data_quality.sql` to inspect data-quality issues in the raw staging tables.
 3. Run `sql/02_data_cleaning.sql` to build the cleaned `dbo.` tables: 19,579 fact rows and four dimension tables. The script is safe to re-run.
 4. Run `sql/03_spend_analysis.sql` and `sql/04_vendor_performance.sql` for spend and supplier performance analysis.
-5. Run `sql/05_pricing_analysis.sql`, `sql/06_opportunity_analysis.sql`, and `sql/07_spend_forecast.sql`. Each script builds its own temporary tables, so run each one from top to bottom in a single query window. The opportunity analysis produces export grids that are saved under `excel/data/`.
+5. Run `sql/05_pricing_analysis.sql`, `sql/06_opportunity_analysis.sql`, and `sql/07_spend_forecast.sql`. Each script builds its own temporary tables, so run each one from top to bottom in a single query window. The opportunity analysis produces export grids; save the last two result grids (the vendor scorecard and the flagged vendor-product pairs) as the CSVs in `excel/data/`.
+6. Open `excel/savings_opportunity_model.xlsx`. It holds a copy of those two exports, and its Checks sheet reconciles the workbook to the SQL results (total spend, the 96 flagged pairs, the $17.3M ceiling, and the scenario values) within $1.
 
 A date detail worth knowing: purchase orders stop on December 31, 2025, but delivery dates extend through April 19, 2026. The current `dim_date` ends on December 31, 2025. Delivery KPIs therefore derive the delivery period directly from the delivery date rather than relying on a join to that date dimension. See `DECISIONS.md` for the original issue and correction.
 

@@ -234,7 +234,7 @@ LEFT JOIN delivery d ON v.Vendor_ID = d.Vendor_ID
 ORDER BY d.on_time_pct ASC;
 -- Result: 41 vendors; delivery_lines sum to 17,648. On-time ranges from 52.8%
 -- (Oakridge Maintenance) to 97.2% (Brookfield Technologies). The 15 vendors
--- under 70% on-time hold 33.2% of spend. Largest vendor Keystone (9.0% of
+-- under 70% on-time hold 34.92% of spend. Largest vendor Keystone (9.0% of
 -- spend) is on time 96.5%. Larger vendors with weak delivery: Kingsley (4.0%
 -- of spend, 55.9% on time, 18.7 days late), Elmwood (5.3%, 68.6%, 22.2),
 -- Lighthouse (5.1%, 68.2%), Lakeside (6.6%, 68.1%, 4.1). Per-vendor line
