@@ -891,6 +891,49 @@ The two exported `.csv` files are tab-delimited, not comma-delimited. Any tool t
 
 **Status:** Excel savings model complete and reconciled to SQL. Documentation reconciliation items closed. Next: Power BI semantic model, starting with the data source and date-table decisions.
 
+## 2026-12-01 — Excel Savings Model Built; Under-70% Spend Share Reconciled
+
+**Decision**
+
+Build `excel/savings_opportunity_model.xlsx` from the two export grids in `06_opportunity_analysis.sql` (Section 7a vendor scorecard, Section 7b flagged pairs), and close the open question about the spend share of vendors below 70% on-time delivery.
+
+**Under-70% spend share: 34.92%**
+
+Summing the 15 vendors with on-time delivery below 70% in `excel/data/vendor_scorecard.csv` gives $174,469,031 of $499,651,572 in Completed spend, or **34.92%**. The vendor population (15), the threshold (below 70%), and the denominator (Completed spend across 41 vendors) are the same in `04_vendor_performance.sql` Section 6 and `06_opportunity_analysis.sql`. The per-vendor shares quoted in the 04 comment (Kingsley 4.0%, Elmwood 5.3%, Lighthouse 5.1%, Lakeside 6.6%) match the export.
+
+The 33.2% in the 2026-11-02 entry does not reproduce from the query logic, and I did not identify where it came from. 34.92% is the verified figure and is the one used in the README. The earlier entries are kept as history.
+
+**Excel model**
+
+- Sheets: README, Inputs, Vendors, Pairs, Tracker, Summary, Checks.
+- Inputs: editable Low / Base / High recovery rates (25 / 50 / 75%), a scenario dropdown, a reliability cutoff (85% on-time), and a $1 check tolerance. All formulas read these named ranges.
+- Tracker: one row per flagged pair. Expected savings = gap to median x the selected recovery rate. Identified, approved (Status Agreed or Realized), and realized savings are reported separately on the Summary sheet.
+- Checks: 10 reconciliations to the SQL results, all within tolerance. The workbook ceiling is $17,315,408.91 against $17,315,408.95 in SQL; the difference is rounding in the exported CSV rows.
+- The scenario checks assume the default 25 / 50 / 75% rates and the 85% cutoff. Changing those inputs is expected to make them fail.
+
+**Deviations from `excel/excel_model_guide.md`**
+
+- Lookups use `INDEX` / `MATCH` instead of `XLOOKUP` (same result; compatible with more tools).
+- The Variance column is blank until a Realized amount is entered, so unrealized rows do not show a misleading negative variance.
+- The quadrant and category summaries are formula tables, not PivotTables.
+- (Not a deviation) Vendors and Pairs are loaded from the two exports with Power Query: typed columns, trimmed text, a `Key` column (Vendor | Product) on Pairs, and a `Spend $M` column on Vendors. The queries use a local file path, so a refresh on another machine fails until the Source step is edited.
+
+**Data note**
+
+The exported `.csv` files are plain text from SSMS. Check the delimiter and whether a header row is present before loading them into another tool; the Power Query steps assign the column names explicitly so they do not depend on a header row.
+
+**Data source decision**
+
+`data/cleaned/` stays skipped. The Excel step uses the two exports under `excel/data/`. Whether the Power BI model connects directly to SQL Server or uses exports remains open.
+
+**Limitations (unchanged)**
+
+- The $17.3M figure is a theoretical price-gap ceiling, not savings. The 25 / 50 / 75% recovery rates are assumptions.
+- The median is only a midpoint on two-vendor products.
+- Delivery risk is not valued in dollars.
+
+**Status:** Excel savings model complete and reconciled to SQL. Documentation reconciliation items closed. Next: Power BI semantic model, starting with the data source and date-table decisions.
+
 ---
 
 ## Documentation Maintenance Rules
